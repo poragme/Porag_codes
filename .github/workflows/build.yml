@@ -30,7 +30,7 @@ jobs:
           # NOTE: the Ubuntu package is python3-pyflakes, not pyflakes —
           # "pyflakes" alone makes apt exit with code 100 and kills the job.
           sudo apt-get install -y --no-install-recommends \
-            python3 python3-pyflakes
+            python3 python3-tk python3-pyflakes
 
       - name: Byte-compile sources
         run: |
