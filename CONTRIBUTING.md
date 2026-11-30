@@ -63,6 +63,8 @@ up automatically. Test it by opening a real file of that language and checking:
 
 ```bash
 make lint                            # python -m py_compile + pyflakes
+make test                            # unit tests, no display needed
+make gui-test                        # GUI smoke test (needs xvfb-run)
 python3 src/poragcodes.py            # click through the menus
 ./build_deb.sh                       # the package must still build
 sudo apt install ./porag-codes_*_all.deb   # and install

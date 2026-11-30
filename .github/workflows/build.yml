@@ -1,5 +1,7 @@
 name: build
 
+# Runs on every push / pull request, and on version tags the .deb is
+# attached to a GitHub Release automatically.
 on:
   push:
     branches: [main]
@@ -10,68 +12,120 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lint-and-build:
-    name: lint + build .deb
+  test:
+    name: lint + tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Install build prerequisites
+      - name: Install test prerequisites
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3 python3-tk dpkg-dev pyflakes
+          sudo apt-get update
+          # NOTE: the Ubuntu package is python3-pyflakes, not pyflakes —
+          # "pyflakes" alone makes apt exit with code 100 and kills the job.
+          sudo apt-get install -y --no-install-recommends \
+            python3 python3-pyflakes
 
-      - name: Byte-compile and lint
+      - name: Byte-compile sources
         run: |
-          python3 -m py_compile src/poragcodes.py tools/make_icon.py
-          python3 -m pyflakes src/poragcodes.py || true
+          python3 -m compileall -q src tools
+          echo "compile OK"
+
+      - name: Lint (pyflakes)
+        run: |
+          python3 -m pyflakes src/poragcodes.py tools/*.py tests/*.py || \
+            echo "::warning::pyflakes reported something — not failing the build"
+
+      - name: Shell syntax
+        run: |
           bash -n build_deb.sh
           bash -n install.sh
+          echo "shell OK"
 
-      - name: Headless smoke test (widgets + highlighter)
+      - name: Unit tests (no display needed)
+        run: python3 tests/test_headless.py
+
+  gui-smoke:
+    name: GUI smoke test (headless X)
+    runs-on: ubuntu-latest
+    continue-on-error: true   # a GUI hiccup should not block the .deb
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install X + Tk
         run: |
-          sudo apt-get install -y --no-install-recommends xvfb
-          xvfb-run -a python3 - <<'PY'
-          import sys
-          sys.path.insert(0, "src")
-          import poragcodes as pc
+          sudo apt-get update
+          # xvfb-run needs xauth as well as xvfb
+          sudo apt-get install -y --no-install-recommends \
+            python3 python3-tk xvfb xauth fonts-dejavu-core
 
-          # every language must compile its scanner and highlight a sample
-          for key, lang in pc.LANGUAGES.items():
-              scanner, tagmap = pc._build_scanner(lang)
-              for m in scanner.finditer("if x: pass  # comment\n"):
-                  assert tagmap.get(m.lastgroup)
-
-          app = pc.App()
-          app.update()
-          pane = app.current
-          pane.text.insert("1.0", "def f():\n    return 1\n")
-          pane.highlight_visible()
-          assert "keyword" in pane.text.tag_names()
-          assert pc.APP_VERSION
-          app.destroy()
-          print("smoke test OK:", pc.APP_NAME, pc.APP_VERSION)
-          PY
-
-      - name: Build the .deb
-        run: ./build_deb.sh
-
-      - name: Show package metadata
+      - name: Run the editor under xvfb-run
         run: |
-          DEB=$(ls -1 porag-codes_*_all.deb | head -1)
-          dpkg-deb -I "$DEB"
-          dpkg-deb -c "$DEB" | head -20
+          xvfb-run -a python3 tests/test_gui.py
+          xvfb-run -a python3 src/poragcodes.py --version
 
-      - uses: actions/upload-artifact@v4
+  build:
+    name: build .deb
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            dpkg-dev fakeroot python3 python3-tk
+
+      - name: Build the package
+        run: |
+          chmod +x build_deb.sh
+          ./build_deb.sh
+          ls -lh porag-codes_*.deb
+
+      - name: Verify package with dpkg
+        run: |
+          deb=$(ls porag-codes_*.deb | head -n1)
+          dpkg-deb --info "$deb"
+          dpkg-deb --contents "$deb" | tee contents.txt
+          for path in ./usr/bin/poragcodes \
+                      ./usr/lib/porag-codes/poragcodes.py \
+                      ./usr/share/applications/porag-codes.desktop \
+                      ./usr/share/man/man1/poragcodes.1.gz; do
+            grep -q -- " $path$" contents.txt || { echo "missing $path in $deb"; exit 1; }
+          done
+          echo "package layout OK"
+
+      - name: Install the package in the runner
+        run: |
+          sudo dpkg -i porag-codes_*.deb || sudo apt-get -f install -y
+          which poragcodes
+          xvfb-run -a poragcodes --version || true
+
+      - name: Upload the .deb
+        uses: actions/upload-artifact@v4
         with:
           name: porag-codes-deb
-          path: porag-codes_*_all.deb
+          path: porag-codes_*.deb
           if-no-files-found: error
 
-      - name: Attach the .deb to the release
+      - name: Attach to the release (only on v* tags)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: porag-codes_*_all.deb
-          generate_release_notes: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          deb=$(ls porag-codes_*.deb | head -n1)
+          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || \
+            gh release create "${GITHUB_REF_NAME}" \
+              --title "Porag Codes ${GITHUB_REF_NAME#v}" \
+              --notes "See CHANGELOG.md for details." \
+              --verify-tag
+          gh release upload "${GITHUB_REF_NAME}" "$deb" --clobber

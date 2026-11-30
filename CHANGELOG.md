@@ -4,6 +4,23 @@ All notable changes to **Porag Codes** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- CI failed on every push with exit code 100: the workflow installed the
+  non-existent `pyflakes` package. It now installs `python3-pyflakes`, and the
+  lint step is a warning instead of a hard failure.
+- The headless GUI check installed `xvfb` but not `xauth`, which `xvfb-run`
+  needs.
+
+### Added
+- `tests/test_headless.py` (16 unit tests: language scanners, path detection,
+  settings, packaging metadata) and `tests/test_gui.py` (7 GUI smoke tests run
+  under `xvfb-run`).
+- `make test` and `make gui-test`.
+- CI now verifies the `.deb` layout with `dpkg-deb`, installs the package in the
+  runner, and only then uploads the artifact.
+
 ## [2.0.0] - 2026-11-28
 
 Renamed to **Porag Codes**, published by **Porag Apps**.

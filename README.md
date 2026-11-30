@@ -138,7 +138,8 @@ tools/make_icon.py         regenerates the icon set
 build_deb.sh               builds the .deb (reads the version from APP_VERSION)
 install.sh                 finds a built .deb and installs it (sudo/pkexec aware)
 docs/screenshots/          screenshots used by this README
-.github/workflows/         CI: lint, build the .deb, attach it to releases
+tests/                     unit tests (headless) + GUI smoke test (xvfb-run)
+.github/workflows/         CI: lint, tests, build the .deb, attach it to releases
 ```
 
 ## Development
@@ -146,6 +147,8 @@ docs/screenshots/          screenshots used by this README
 ```bash
 make run          # run from source
 make lint         # byte-compile + pyflakes
+make test         # headless unit tests (no display needed)
+make gui-test     # GUI smoke test under xvfb-run
 make icons        # rebuild the icon set
 make deb          # build the .deb
 ```

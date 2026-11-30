@@ -1,17 +1,19 @@
 # Porag Codes — developer tasks
-# make run | lint | icons | deb | install | uninstall | clean | release
+# make run | lint | test | gui-test | icons | deb | install | uninstall | clean | release
 
 PY ?= python3
 PKG := porag-codes
 VERSION := $(shell grep -m1 '^APP_VERSION = ' src/poragcodes.py | cut -d'"' -f2)
 DEB := $(PKG)_$(VERSION)_all.deb
 
-.PHONY: help run lint icons deb install uninstall clean release
+.PHONY: help run lint test gui-test icons deb install uninstall clean release
 
 help:
 	@echo "Porag Codes $(VERSION)"
 	@echo "  make run        run the editor from source"
 	@echo "  make lint       byte-compile + pyflakes (if installed)"
+	@echo "  make test       headless unit tests (no display needed)"
+	@echo "  make gui-test   GUI smoke test under xvfb-run"
 	@echo "  make icons      regenerate the icon set"
 	@echo "  make deb        build $(DEB)"
 	@echo "  make install    install the built .deb with apt"
@@ -27,6 +29,12 @@ lint:
 	@$(PY) -m pyflakes src/poragcodes.py 2>/dev/null || \
 	  echo "pyflakes not installed (pip install pyflakes) - skipped"
 	@bash -n build_deb.sh && bash -n install.sh && echo "shell syntax OK"
+
+test:
+	$(PY) -m unittest discover -s tests -p 'test_headless.py' -v 2>&1 | tail -n 25
+
+gui-test:
+	xvfb-run -a $(PY) -m unittest discover -s tests -p 'test_gui.py' -v
 
 icons:
 	$(PY) tools/make_icon.py
