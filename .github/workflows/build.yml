@@ -1,0 +1,77 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lint-and-build:
+    name: lint + build .deb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3 python3-tk dpkg-dev pyflakes
+
+      - name: Byte-compile and lint
+        run: |
+          python3 -m py_compile src/poragcodes.py tools/make_icon.py
+          python3 -m pyflakes src/poragcodes.py || true
+          bash -n build_deb.sh
+          bash -n install.sh
+
+      - name: Headless smoke test (widgets + highlighter)
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb
+          xvfb-run -a python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "src")
+          import poragcodes as pc
+
+          # every language must compile its scanner and highlight a sample
+          for key, lang in pc.LANGUAGES.items():
+              scanner, tagmap = pc._build_scanner(lang)
+              for m in scanner.finditer("if x: pass  # comment\n"):
+                  assert tagmap.get(m.lastgroup)
+
+          app = pc.App()
+          app.update()
+          pane = app.current
+          pane.text.insert("1.0", "def f():\n    return 1\n")
+          pane.highlight_visible()
+          assert "keyword" in pane.text.tag_names()
+          assert pc.APP_VERSION
+          app.destroy()
+          print("smoke test OK:", pc.APP_NAME, pc.APP_VERSION)
+          PY
+
+      - name: Build the .deb
+        run: ./build_deb.sh
+
+      - name: Show package metadata
+        run: |
+          DEB=$(ls -1 porag-codes_*_all.deb | head -1)
+          dpkg-deb -I "$DEB"
+          dpkg-deb -c "$DEB" | head -20
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: porag-codes-deb
+          path: porag-codes_*_all.deb
+          if-no-files-found: error
+
+      - name: Attach the .deb to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: porag-codes_*_all.deb
+          generate_release_notes: true

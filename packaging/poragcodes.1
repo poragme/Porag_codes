@@ -1,0 +1,42 @@
+.TH PORAGCODES 1 "2026-11-28" "Porag Codes 2.0.0" "User Commands"
+.SH NAME
+poragcodes \- Porag Codes, a lightweight code editor by Porag Apps
+.SH SYNOPSIS
+.B poragcodes
+[\fIFILE\fR[:\fILINE\fR]] ...
+.SH DESCRIPTION
+.B Porag Codes
+is a fast, dependency-light code editor written in Python 3 and Tk.
+It offers tabs, syntax highlighting for more than 25 languages, live
+autocomplete, dark and light themes, find and replace with regular
+expressions, and one-keystroke execution of the current file inside an
+embedded output panel.  The output panel has its own input line, so programs
+that read from standard input (input(), scanf(), readline()) work inside the
+editor: type an answer and press Enter.
+.SH OPTIONS
+.TP
+.B \-\-version
+Print the version and exit.
+.TP
+.B \-\-help
+Print usage information.
+.TP
+.B \-\-license
+Print licence information.
+.SH FILES
+.TP
+.I ~/.config/porag-codes/config.json
+User settings: theme, font, wrap mode, recent files, window geometry.
+Settings from the previous name (Code.in) are imported automatically.
+.SH SHORTCUTS
+Ctrl+N / Ctrl+O / Ctrl+S new, open, save \(em Ctrl+W close tab \(em Ctrl+Q quit
+.br
+Ctrl+F find, Ctrl+H replace, Ctrl+G go to line, F3 next match
+.br
+Ctrl+T toggle Black / Light theme, Ctrl+ + / \- zoom, F11 full screen
+.br
+F5 run the current file, Shift+F5 stop
+.br
+Ctrl+Space autocomplete, Tab / Shift+Tab indent, Ctrl+/ toggle comment
+.SH AUTHOR
+Porag Apps

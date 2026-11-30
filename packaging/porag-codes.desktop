@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Version=1.1
+Name=Porag Codes
+GenericName=Code Editor
+Comment=Lightweight code editor by Porag Apps
+Exec=poragcodes %F
+TryExec=poragcodes
+Icon=porag-codes
+Terminal=false
+StartupNotify=true
+StartupWMClass=Porag Codes
+Categories=Development;Utility;TextEditor;
+Keywords=editor;code;programming;ide;text;porag;
+MimeType=text/plain;text/x-python;application/json;application/javascript;text/html;text/css;text/x-csrc;text/x-chdr;text/x-c++src;text/x-c++hdr;text/x-java;text/x-csharp;text/x-go;text/x-rust;text/markdown;text/x-makefile;application/x-shellscript;text/x-sh;text/x-sql;text/x-php;text/x-lua;text/x-pascal;text/x-ruby;text/x-perl;

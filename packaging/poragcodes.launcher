@@ -1,0 +1,4 @@
+#!/bin/sh
+# Porag Codes — lightweight code editor by Porag Apps
+# Launcher: keeps the app in one place under /usr/lib and forwards arguments.
+exec python3 -E -s /usr/lib/porag-codes/poragcodes.py "$@"
