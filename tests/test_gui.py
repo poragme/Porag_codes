@@ -96,6 +96,43 @@ class TestEditorWindow(unittest.TestCase):
         self.pane.toggle_comment()
         self.assertFalse(self.pane.text.get("1.0", "1.end").lstrip().startswith("#"))
 
+    def press_backspace(self, text, cursor):
+        """Put `text` in the buffer, place the cursor, press BackSpace once."""
+        t = self.pane.text
+        t.delete("1.0", "end")
+        t.insert("1.0", text)
+        t.mark_set("insert", cursor)   # Tk columns are 0-based
+        t.edit_modified(False)
+        handled = self.pane._on_backspace(
+            type("Event", (), {"keysym": "BackSpace", "char": "\b"})())
+        self.app.update()
+        return t.get("1.0", "end-1c"), handled
+
+    def test_backspace_in_plain_text(self):
+        # returns None so Tk does the normal single-character delete
+        _, handled = self.press_backspace("abc", "1.3")
+        self.assertIsNone(handled)
+
+    def test_backspace_jumps_back_one_tab_stop(self):
+        """Regression: a 4-space auto-indent used to swallow BackSpace."""
+        cases = [
+            ("    ", "1.4", ""),          # a whole indent level -> gone
+            ("        ", "1.8", "    "),  # two levels -> one left
+            ("      ", "1.6", "    "),    # 6 spaces -> snaps to column 4
+            ("  ", "1.2", ""),            # less than a tab -> all gone
+            ("        x", "1.8", "    x"),  # keeps the text after the cursor
+        ]
+        for text, cursor, expected in cases:
+            with self.subTest(text=text, cursor=cursor):
+                got, handled = self.press_backspace(text, cursor)
+                self.assertEqual(got, expected)
+                self.assertEqual(handled, "break")
+
+    def test_backspace_removes_closing_auto_pair(self):
+        got, handled = self.press_backspace("x = ()", "1.5")
+        self.assertEqual(got, "x = (")
+        self.assertEqual(handled, "break")
+
     def test_save_and_reload(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "hello.py")

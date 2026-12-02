@@ -13,6 +13,15 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
+# The editor imports tkinter at module level, so the tests need it too.
+# Ubuntu/Debian: sudo apt install python3-tk
+try:
+    import tkinter  # noqa: F401
+except ImportError:
+    raise SystemExit(
+        "error: tkinter is not installed — run: sudo apt install python3-tk "
+        "(CI: the workflow installs python3-tk in 'Install test prerequisites')")
+
 import poragcodes as pc  # noqa: E402
 
 

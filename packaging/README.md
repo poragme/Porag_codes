@@ -1,4 +1,4 @@
-# Porag Codes 2.0.0
+# Porag Codes 2.0.1
 
 **A lightweight code editor for Linux — published by Porag Apps.**
 
@@ -38,11 +38,11 @@ shortcut list.
 
 ## Install
 
-    sudo apt install ./porag-codes_2.0.0_all.deb
+    sudo apt install ./porag-codes_2.0.1_all.deb
 
 or
 
-    sudo dpkg -i porag-codes_2.0.0_all.deb && sudo apt -f install
+    sudo dpkg -i porag-codes_2.0.1_all.deb && sudo apt -f install
 
 Then launch **Porag Codes** from your application menu, or run
 `poragcodes file.py` in a terminal.

@@ -42,7 +42,7 @@ chmod 0644 "$ROOT/usr/share/man/man1/$BIN.1.gz"
 
 # Debian changelog (newest first, rendered from CHANGELOG.md)
 {
-  for v in 2.0.0 1.1.1 1.1.0 1.0.0; do
+  for v in 2.0.1 2.0.0 1.1.1 1.1.0 1.0.0; do
     echo "$PKG ($v) unstable; urgency=medium"
     echo
     body=$(awk -v ver="$v" '

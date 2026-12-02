@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Porag Codes  —  a lightweight code editor for Linux.
-Publisher: Porag Apps          Version: 2.0.0          License: MIT (see --license)
+Publisher: Porag Apps          Version: 2.0.1          License: MIT (see --license)
 
 Pure Python 3 + Tkinter. No third-party runtime dependencies.
 
@@ -31,7 +31,7 @@ from tkinter import ttk, messagebox, simpledialog, filedialog
 
 APP_NAME = "Porag Codes"
 APP_VENDOR = "Porag Apps"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 APP_ID = "porag.codes"
 _CONFIG_ROOT = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
 CONFIG_DIR = os.path.join(_CONFIG_ROOT, "porag-codes")
@@ -930,19 +930,20 @@ class EditorPane(tk.Frame):
         idx = t.index("insert")
         line_start = idx.split(".")[0] + ".0"
         before = t.get(line_start, idx)
-        if before and before.strip() == "" and before:
-            width = self.app.cfg["tab_width"]
+        # Backspace inside leading whitespace jumps to the previous tab stop.
+        # (Before 2.0.1 a 4-space auto-indent deleted nothing at all, because
+        # the old code removed the indent and then pasted it straight back.)
+        if before and before.strip() == "":
+            width = max(1, int(self.app.cfg["tab_width"]))
             n = len(before)
-            n = n - (n % width or width) if n >= width else 0
-            t.delete(line_start, idx)
-            if n:
-                t.insert(line_start, " " * n)
-            else:
-                t.insert(line_start, before)
+            remove = min(n, n - ((n - 1) // width) * width)
+            if remove <= 0:
+                return None
+            t.delete("%s+%dc" % (line_start, n - remove), idx)
             return "break"
         # auto-pair removal
         if self.app.cfg["auto_pairs"]:
-            pairs = {"(": ")", "[": "]", "{": "}", '"': '"', "'": "'"}
+            pairs = {"(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`"}
             if idx != "1.0":
                 prev = t.get("%s-1c" % idx, idx)
                 nxt = t.get(idx, "%s+1c" % idx)

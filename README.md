@@ -56,12 +56,15 @@ back to plain text.
 
 ### Debian / Ubuntu / Linux Mint / Pop!\_OS / Kali / LMDE / Zorin
 
-Download `porag-codes_<version>_all.deb` from [Releases](../../releases) — or build it yourself
-(see below) — then:
+Grab the `.deb` straight from the latest release:
 
 ```bash
-sudo apt install ./porag-codes_2.0.0_all.deb
+wget https://github.com/poragme/Porag_codes/releases/latest/download/porag-codes_2.0.1_all.deb
+sudo apt install ./porag-codes_2.0.1_all.deb
 ```
+
+Or download any version from [Releases](../../releases) and install it the same way
+(`sudo apt install ./porag-codes_*_all.deb`), or build it yourself — see below.
 
 `apt` pulls in `python3-tk` automatically. With plain dpkg use
 `sudo dpkg -i … && sudo apt -f install`.

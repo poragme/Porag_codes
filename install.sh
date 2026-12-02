@@ -30,7 +30,7 @@ if [ -z "$DEB" ] || [ ! -f "$DEB" ]; then
     DEB="$(find "$HOME" -maxdepth 3 -name 'porag-codes_*_all.deb' -print -quit 2>/dev/null)"
 fi
 [ -n "$DEB" ] && [ -f "$DEB" ] || die "No porag-codes_*.deb found. Put the file in ~/Downloads and run this again,
-   or pass the path:  bash install.sh /path/to/porag-codes_2.0.0_all.deb"
+   or pass the path:  bash install.sh /path/to/porag-codes_2.0.1_all.deb"
 
 DEB="$(cd "$(dirname "$DEB")" && pwd)/$(basename "$DEB")"
 say "Package : $DEB"

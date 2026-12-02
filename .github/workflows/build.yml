@@ -29,8 +29,14 @@ jobs:
           sudo apt-get update
           # NOTE: the Ubuntu package is python3-pyflakes, not pyflakes —
           # "pyflakes" alone makes apt exit with code 100 and kills the job.
+          # python3-tk is needed because the editor imports tkinter.
           sudo apt-get install -y --no-install-recommends \
             python3 python3-tk python3-pyflakes
+
+      - name: Show tool versions
+        run: |
+          python3 -VV
+          python3 -c "import tkinter; print('tkinter OK, Tk', tkinter.TkVersion)"
 
       - name: Byte-compile sources
         run: |

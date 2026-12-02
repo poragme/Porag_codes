@@ -4,6 +4,15 @@ All notable changes to **Porag Codes** are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-11-30
+
+### Fixed
+- **Backspace did nothing inside auto-indentation.** On a line holding only
+  spaces (what you get after pressing Enter after `:` or `{`), Backspace removed
+  the indent and immediately wrote it back, so nothing appeared to happen. It
+  now jumps back to the previous tab stop, and the auto-pair removal also
+  handles backticks.
+
 ## [Unreleased]
 
 ### Fixed
@@ -12,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   lint step is a warning instead of a hard failure.
 - The headless GUI check installed `xvfb` but not `xauth`, which `xvfb-run`
   needs.
+- The unit-test job failed on CI with exit code 1 because `python3-tk` was not
+  installed and the tests import `tkinter`; the workflow now installs it and
+  prints the Python/Tk versions. The test file also says so plainly if
+  `tkinter` is missing.
 
 ### Added
 - `tests/test_headless.py` (16 unit tests: language scanners, path detection,
